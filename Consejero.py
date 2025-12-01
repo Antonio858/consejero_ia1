@@ -8,9 +8,14 @@ Created on Sat Apr 12 18:42:45 2025
 import pickle
 import numpy as np
 import psycopg2
+import os
+from dotenv import load_dotenv
 from tensorflow.keras.models import load_model, Model
 from tensorflow.keras.layers import Input, LSTM, Dense, Embedding
 from tensorflow.keras.preprocessing.sequence import pad_sequences
+
+# Cargar variables de entorno
+load_dotenv()
 
 # Cargar el modelo y el tokenizer previamente guardados
 with open('tokenizer.pkl', 'rb') as f:
@@ -94,10 +99,10 @@ def clasificar_emocion(texto, model, tokenizer, etiquetas):
 def obtener_respuesta(emocion):
     try:
         conn = psycopg2.connect(
-            host="localhost",
-            database="consejero_ia",
-            user="postgres",
-            password="@utomotive$13"
+            host=os.getenv('DB_HOST', 'localhost'),
+            database=os.getenv('DB_NAME', 'consejero_ia'),
+            user=os.getenv('DB_USER', 'postgres'),
+            password=os.getenv('DB_PASSWORD')
         )
         cursor = conn.cursor()
         cursor.execute("SELECT respuesta FROM respuestas_emocionales WHERE emocion = %s", (emocion,))
@@ -158,10 +163,10 @@ def responder_a_usuario(texto_usuario):
 def mostrar_poema_inicial():
     try:
         conn = psycopg2.connect(
-            host="localhost",
-            database="consejero_ia",
-            user="postgres",
-            password="@utomotive$13"
+            host=os.getenv('DB_HOST', 'localhost'),
+            database=os.getenv('DB_NAME', 'consejero_ia'),
+            user=os.getenv('DB_USER', 'postgres'),
+            password=os.getenv('DB_PASSWORD')
         )
         cursor = conn.cursor()
         cursor.execute("SELECT texto FROM poemas_motivadores ORDER BY RANDOM() LIMIT 1")

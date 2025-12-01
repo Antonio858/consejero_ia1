@@ -1,10 +1,15 @@
 import psycopg2
+import os
+from dotenv import load_dotenv
+
+# Cargar variables de entorno
+load_dotenv()
 
 DB_PARAMS = {
-    'host': 'localhost',
-    'database': 'consejero_ia',
-    'user': 'postgres',
-    'password': '@utomotive$13'
+    'host': os.getenv('DB_HOST', 'localhost'),
+    'database': os.getenv('DB_NAME', 'consejero_ia'),
+    'user': os.getenv('DB_USER', 'postgres'),
+    'password': os.getenv('DB_PASSWORD')
 }
 
 def obtener_conexion():
@@ -34,14 +39,25 @@ def obtener_poema():
         print(f"❌ Error al consultar poema: {e}")
         return "Bienvenido. Espero poder ayudarte hoy."
 
-def guardar_historial(texto_usuario, emocion, respuesta):
+def guardar_historial(texto_usuario, emocion, respuesta, nivel_riesgo='ninguno', score_riesgo=0):
     try:
         conn = obtener_conexion()
         cursor = conn.cursor()
-        cursor.execute("""
-            INSERT INTO historial_conversaciones (texto_usuario, emocion_detectada, respuesta)
-            VALUES (%s, %s, %s)
-        """, (texto_usuario, emocion, respuesta))
+
+        # Intentar insertar con columnas de riesgo (si existen en la BD)
+        try:
+            cursor.execute("""
+                INSERT INTO historial_conversaciones
+                (texto_usuario, emocion_detectada, respuesta, nivel_riesgo, score_riesgo)
+                VALUES (%s, %s, %s, %s, %s)
+            """, (texto_usuario, emocion, respuesta, nivel_riesgo, score_riesgo))
+        except psycopg2.Error:
+            # Si las columnas no existen, usar query antiguo
+            cursor.execute("""
+                INSERT INTO historial_conversaciones (texto_usuario, emocion_detectada, respuesta)
+                VALUES (%s, %s, %s)
+            """, (texto_usuario, emocion, respuesta))
+
         conn.commit()
         conn.close()
     except psycopg2.Error as e:
