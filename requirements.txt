@@ -1,0 +1,27 @@
+# Consejero IA - Dependencias del Proyecto
+# Python 3.8+
+
+# Framework Web
+flask>=2.3.0
+flask-cors>=4.0.0
+
+# Deep Learning y NLP
+tensorflow>=2.13.0
+keras>=2.13.0
+numpy>=1.24.0
+scikit-learn>=1.3.0
+
+# Base de Datos
+psycopg2-binary>=2.9.0
+
+# Variables de Entorno (NUEVO)
+python-dotenv>=1.0.0
+
+# Visualización (para entrenamiento)
+matplotlib>=3.7.0
+
+# Datasets (para entrenamiento)
+datasets>=2.14.0
+
+# Utilidades
+pickle5>=0.0.12; python_version < '3.8'
